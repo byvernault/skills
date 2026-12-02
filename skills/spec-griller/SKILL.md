@@ -11,8 +11,6 @@ metadata:
 
 Interview the user about the feature until nothing is left silently assumed, then write the spec and publish it. Works with an existing codebase or on a greenfield feature.
 
-The issue tracker should have been provided to you. If not, read `docs/agents/issue-tracker.md` in the repo; if that doesn't exist either, default to the local-markdown tracker (one file per issue under `.scratch/<feature-slug>/`) and say which you used.
-
 ## Process
 
 1. Explore the repo to understand the current state of the codebase, unless there is none to explore. Note the domain glossary vocabulary and the ADRs that bind the area you're touching: both constrain the design you're about to grill, and the spec has to speak that vocabulary.

@@ -8,8 +8,6 @@ Run the refinement of one feature with the team in the room: the product owner o
 
 `spec-griller` is the same interview with one person and a lighter outcome. Reach for this skill when the feature is an epic a team will share.
 
-The issue tracker should have been provided to you. If not, read `docs/agents/issue-tracker.md` in the repo; if that doesn't exist either, default to the local-markdown tracker (one file per issue under `.scratch/<feature-slug>/`) and say which you used.
-
 ## 1. Prepare
 
 Before the first question, read everything the room should not have to tell you:
@@ -26,24 +24,24 @@ Done when every fact the spec sections below need is either found or listed as a
 
 Call the Skill tool with `grill-design`, briefed with the feature, what step 1 found, and these rules for a room:
 
-- **The spec's sections are the trunk of the design tree**, every one visited: context and measure of success, user stories, out of scope, architecture, frontend pages and mockups, acceptance tests, impacts, performance and data volume, security and roles, rollout and the feature toggle. The sections are listed in the `spec-writer` skill.
+- **The spec's sections are the trunk of the design tree**: read the template in `spec-writer` first, and visit every one of its sections. Rollout always gets a feature toggle here: an epic merges ticket by ticket.
 - **Address each open question to a role**: the product owner settles behaviour and scope, the developers the architecture, QA the scenarios, security and ops their own sections. Prefix it, `[PO]`, `[Dev]`, `[QA]`, `[Sec]`, so the person typing knows who answers.
-- **Record who settled each decision** next to it in the grilling record. A decision the client must confirm and nobody in the room can, goes to **Open questions** with an owner, and the session moves on without it.
+- **The grilling record** goes to `~/.claude/grilling/<repo>/<feature-slug>.md`, `<feature-slug>` being one to three words naming the feature, since no ticket or branch exists yet. **Record who settled each decision** next to it. A decision the client must confirm and nobody in the room can, goes to **Open questions** with an owner, and the session moves on without it.
 - **Volumes and permissions are numbers and matrices**, not adjectives: push for the row count, the peak, the role × action table.
 
-Done when `grill-design`'s frontier is empty and the room confirms the settled decisions.
+Done when `grill-design`'s frontier is empty, every section of the template has been visited, and the room confirms the settled decisions.
 
 ## 3. Write and publish the spec
 
-Call the Skill tool with `spec-writer` to write the spec from the grilling record and step 1's facts, and to publish it as the feature's epic. Show the TL;DR, the page table and the role matrix to the room before publishing: these are what the client will read.
+Call the Skill tool with `spec-writer` to write the spec from the grilling record and step 1's facts, and to publish it as the feature's epic. The spec's **Context** links the grilling record, so each ticket's review finds the decisions behind it. Show the TL;DR, the page table and the role matrix to the room before publishing: these are what the client will read.
 
 Done when the spec is published and you hold its link.
 
 ## 4. Split into tickets
 
-Call the Skill tool with `spec-writer` to split the spec into tickets. Its breakdown goes to the room for approval: the developers judge the size and the edges, QA that each ticket is testable alone. Iterate until they approve, then publish.
+Call the Skill tool with `spec-writer` to split the spec into tickets, naming the room as the approvers of the breakdown: the developers judge the size and the edges, QA that each ticket is testable alone, the product owner that the order delivers value early.
 
-Done when every user story is covered by a published ticket, ticket `01` is the foundation, the last one is the cleanup, and every ticket names the toggle.
+Done when the room has approved the breakdown and the tickets are published.
 
 ## 5. Close the session
 

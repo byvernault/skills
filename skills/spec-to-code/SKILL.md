@@ -31,7 +31,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 6 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
 
-5. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch, numbered and ported by the worktree rules in `~/.claude/CLAUDE.md` so several can be started and QA'd at once. Each implementer subagent:
+5. Use **implementer subagents** to implement each ticket except a toggle's cleanup ticket, which waits until the feature is on for good: leave it open and name it in the report. Each ticket goes in its own worktree on its own branch, numbered and ported by the worktree rules in `~/.claude/CLAUDE.md` so several can be started and QA'd at once. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `test-first` to build the ticket;
    - merges the integration branch tip into its own branch before reporting done;

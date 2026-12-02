@@ -8,11 +8,11 @@ metadata:
     url: "https://github.com/mattpocock/skills"
 ---
 
-The single source of truth for a spec and its tickets. `spec-griller` and `refine-epic` call it to write and publish the spec; `refine-epic` and `spec-to-code` call it to split one into tickets, following [`TICKETS.md`](TICKETS.md).
+The single source of truth for a spec and its tickets. Two jobs: **write** a spec and publish it, or **split** a published spec into tickets, following [`TICKETS.md`](TICKETS.md).
 
 ## Input
 
-The caller gives you the settled decisions (a grilling record, a refinement session, the conversation), the codebase facts it found, and which job: **write** the spec, or **split** a published spec. Write from those decisions only. A section they leave unsettled goes to **Open questions**, never filled with a guess.
+The caller gives you the job, the settled decisions (a grilling record, a refinement session, the conversation) and the codebase facts it found, and for a split, who approves the breakdown (the user, unless the caller names a team). Write from those decisions only. A section they leave unsettled goes to **Open questions**, never filled with a guess.
 
 The issue tracker should have been provided to you. If not, read `docs/agents/issue-tracker.md` in the repo; if that doesn't exist either, default to the local-markdown tracker (one file per issue under `.scratch/<feature-slug>/`) and say which you used.
 
@@ -69,7 +69,7 @@ Mockup is the link when one exists, else `to design`. Shared components the page
 
 ### Acceptance tests
 
-The behaviour as Gherkin, one `Feature` per area, each `Scenario` tagged with the story it proves (`@US3`). Happy path, edge cases, errors, and one scenario per role boundary. These scenarios are the contract every ticket copies its share of.
+A good test checks external behaviour through a public interface, never implementation details, so it survives a refactor. The behaviour as Gherkin, one `Feature` per area, each `Scenario` tagged with the story it proves (`@US3`). Happy path, edge cases, errors, and one scenario per role boundary. These scenarios are the contract every ticket copies its share of.
 
 ```gherkin
 @US3
@@ -95,7 +95,7 @@ A matrix of role × action (`allowed`, `own data only`, `denied`), covering ever
 
 ### Rollout
 
-The feature toggle that keeps every ticket mergeable on its own: its name, default `off`, who turns it on, in which environment first. How the data migrates under it (additive while the toggle lives, destructive only at cleanup). What the cleanup removes once the feature is on for good.
+Whether the feature ships behind a toggle. It does when the split will give more than one ticket that changes behaviour, and always for an epic: the toggle keeps every ticket mergeable on its own. Then: its name, default `off`, who turns it on, in which environment first. A feature small enough for one ticket says `None: ships in one merge`. How the data migrates under it (additive while the toggle lives, destructive only at cleanup). What the cleanup removes once the feature is on for good.
 
 ### Open questions
 
@@ -103,15 +103,19 @@ Each with an owner and the decision it blocks. A question that blocks a story's 
 
 ## Publish
 
-Publish the spec to the tracker as the feature's parent: an Epic in JIRA, an epic or parent work item in GitLab, a parent issue in GitHub, a card in Trello, `.scratch/<feature-slug>/spec.md` locally. Use the operations `docs/agents/issue-tracker.md` records. Apply the `ready-for-agent` label, creating it first, since a fresh project won't have it:
+Publish the spec to the tracker as the feature's parent: an Epic in JIRA, an epic or parent work item in GitLab, a parent issue in GitHub, a card in Trello, `.scratch/<feature-slug>/spec.md` locally. Use the operations `docs/agents/issue-tracker.md` records. Apply the `ready-for-agent` label (see **Label** below).
+
+Give back the spec's link or path.
+
+## Label
+
+The spec and every ticket get the `ready-for-agent` label. Create it before the first use, since a fresh project won't have it:
 
 - **GitHub**: `gh label create ready-for-agent --color 0E8A16 --description "Ready for an agent to pick up" --force` (safe to run every time).
 - **GitLab**: `glab label create --name ready-for-agent --color '#0E8A16' --description "Ready for an agent to pick up"`; an "already exists" error is expected.
 - **Local markdown**: `**Status:** ready-for-agent` near the top of the file.
 - **Other tracker**: its equivalent from `issue-tracker.md`, or none if it has no such concept.
 
-Give back the spec's link or path.
-
 ## Split
 
-Follow [`TICKETS.md`](TICKETS.md): the breakdown, its approval by the user, then publishing the tickets as children of the spec.
+Follow [`TICKETS.md`](TICKETS.md): the breakdown, its approval, then publishing the tickets as children of the spec.

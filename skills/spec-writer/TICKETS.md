@@ -6,6 +6,8 @@ A ticket is a **tracer bullet**: a narrow but complete path through every layer 
 
 Each ticket declares its **blocking edges**, the tickets that must finish before it starts. The tickets form a task graph whose **frontier**, the tickets ready to start, should be as wide as the team, so developers work in parallel from day one.
 
+When the spec's **Rollout** names a feature toggle, the foundation, toggle and cleanup rules below apply. When it says `None`, the graph is the tracer bullets alone.
+
 - **Foundation first.** Ticket `01` holds what every other ticket would otherwise fight over, and nothing else: the feature toggle, the additive migrations, the shared domain types, the API contracts as stubs, the routes of new pages as empty shells behind the toggle. Keep it thin: it blocks everything, so every day it takes is a day nobody else starts.
 - **Then fan out.** Every other ticket is blocked by `01` and by as few others as possible. Two tickets that would edit the same hot spot (one service, one shared component, one migration file) are sequenced or merged, not left to conflict.
 - **Split a story across backend and frontend** only when it buys parallelism and the contract is fixed in `01`. Then each half stays testable alone: the backend through API tests, the frontend against a mock of the contract, and the story's end-to-end scenario goes to whichever half lands last.
@@ -13,7 +15,7 @@ Each ticket declares its **blocking edges**, the tickets that must finish before
 
 ## The toggle
 
-Every ticket ships behind the feature toggle, off by default, so it merges to the default branch on its own and production behaves as before until the toggle is turned on. Each ticket says how to turn the toggle on to QA it. A migration cannot hide behind a toggle, so while the toggle lives every migration is additive and every old reader keeps working: expand now, contract in the cleanup ticket.
+Every ticket ships behind the feature toggle, off by default, so it can merge to the default branch on its own, or to an integration branch, and production behaves as before until the toggle is turned on. Each ticket says how to turn the toggle on to QA it. A migration cannot hide behind a toggle, so while the toggle lives every migration is additive and every old reader keeps working: expand now, contract in the cleanup ticket.
 
 ## Wide refactors
 
@@ -21,7 +23,7 @@ A mechanical change whose blast radius fans across the codebase (rename a column
 
 ## The breakdown, for approval
 
-Before publishing anything, present the breakdown and iterate until the user approves it:
+Before publishing anything, present the breakdown and iterate until the approvers the caller named, the user by default, approve it:
 
 | # | Title | TL;DR | Stories | Blocked by | Lane |
 |---|---|---|---|---|---|
@@ -46,11 +48,11 @@ The Gherkin scenarios of the spec this ticket makes pass, copied with their `@US
 - Frontend: <the component or end-to-end tests>
 
 ## Toggle
-`<toggle-name>`: how to turn it on to QA this ticket, and what stays unchanged with it off.
+`<toggle-name>`: how to turn it on to QA this ticket, and what stays unchanged with it off. Omit when the spec has no toggle.
 
 ## Acceptance criteria
 - [ ] Each scenario above passes
-- [ ] Off by default; with the toggle off, behaviour is unchanged
+- [ ] With the toggle off, behaviour is unchanged (when the spec has one)
 - [ ] <criterion specific to this ticket>
 
 ## Blocked by
@@ -62,7 +64,7 @@ The spec's issue. Omit for local files.
 
 ## Publishing
 
-Publish blockers first, in dependency order, so each ticket's edges can name real identifiers. Use the tracker's native blocking relationship where it has one, and make each ticket a child of the spec (sub-issue, Epic link, child work item). Apply the `ready-for-agent` label: the tickets are agent-grabbable by construction. Never close or modify the spec's own issue.
+Publish blockers first, in dependency order, so each ticket's edges can name real identifiers. Use the tracker's native blocking relationship where it has one, and make each ticket a child of the spec (sub-issue, Epic link, child work item). Apply the `ready-for-agent` label, created first as `SKILL.md`'s **Label** says: the tickets are agent-grabbable by construction. Never close or modify the spec's own issue.
 
 **Local markdown**: one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order, never one combined file, with `# <NN>: <Ticket title>` and `**Status:** ready-for-agent` above the body.
 
