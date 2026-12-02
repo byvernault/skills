@@ -4,12 +4,12 @@ description: "Take a published spec all the way to code: break it into a graph o
 disable-model-invocation: true
 metadata:
   credits:
-    skill: implement-spec, to-tickets
+    skill: implement-spec
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills"
 ---
 
-You have been given a spec, from `spec-griller` or elsewhere. This skill breaks it into tickets and implements every one of them.
+You have been given a spec, from `spec-griller`, `refine-epic` or elsewhere. This skill breaks it into tickets and implements every one of them.
 
 The issue tracker should have been provided to you. If not, read `docs/agents/issue-tracker.md` in the repo; if that doesn't exist either, default to the local-markdown tracker (one file per issue under `.scratch/<feature-slug>/`) and say which you used.
 
@@ -25,7 +25,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 1. Read the spec. If it already has tickets on the tracker, read them and go to step 3.
 
-2. Break the spec into tickets, following [TICKETS.md](TICKETS.md) for what a ticket is and how it's published. Ticket titles and descriptions use the project's domain glossary vocabulary and respect the ADRs in the area you're touching. Present the breakdown as a numbered list — title, blocked by, what it delivers — and ask whether the granularity and the blocking edges are right. Iterate until the user approves, then publish, blockers first. Never close or modify the spec's own issue.
+2. Call the Skill tool with `spec-writer` to split the spec into tickets: it owns what a ticket is, the breakdown the user approves, and how the tickets are published.
 
 3. (optional) Use an **exploration subagent** to conduct any exploration the tickets require — relevant codebase files or external documentation. Ensure it can save files: its markdown notes go in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
