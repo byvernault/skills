@@ -100,13 +100,18 @@ def pattern_counts(rng):
     """
     counts = {"test_cases": [0, 0], "endpoints": [0, 0]}
     kind = old_path = None
-    for line in git("diff", "-U0", "-M", rng).splitlines():
+    in_header = False
+    diff = git("diff", "-U0", "-M", "--src-prefix=a/", "--dst-prefix=b/", rng)
+    for line in diff.splitlines():
         if line.startswith("diff --git"):
             kind = old_path = None
-        elif line.startswith("--- "):
-            old_path = line[6:] if line.startswith("--- a/") else None
-        elif line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else old_path
+            in_header = True
+        elif line.startswith("@@"):
+            in_header = False
+        elif in_header and line.startswith("--- "):
+            old_path = line[6:].rstrip("\t") if line.startswith("--- a/") else None
+        elif in_header and line.startswith("+++ "):
+            path = line[6:].rstrip("\t") if line.startswith("+++ b/") else old_path
             if path is None or NOT_REVIEWED.search(path):
                 kind = None
             else:
@@ -123,7 +128,10 @@ def diff_stats(base):
     status = {p: s for p, s in name_status(rng).items() if not NOT_REVIEWED.search(p)}
 
     changed = excluded = 0
+    touched = set()
     for path, lines in line_counts(rng):
+        if lines:
+            touched.add(path)
         if NOT_REVIEWED.search(path):
             excluded += lines
         else:
@@ -141,7 +149,7 @@ def diff_stats(base):
         "test_cases_added": counts["test_cases"][0],
         "test_cases_removed": counts["test_cases"][1],
         "test_files_new": sum(1 for p in tests if status[p] == "A"),
-        "test_files_edited": sum(1 for p in tests if status[p] in "MR"),
+        "test_files_edited": sum(1 for p in tests if status[p] in "MR" and p in touched),
         "endpoints_added": counts["endpoints"][0],
         "endpoints_removed": counts["endpoints"][1],
     }
