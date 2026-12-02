@@ -34,9 +34,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 5. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch, numbered and ported by the worktree rules in `~/.claude/CLAUDE.md` so several can be started and QA'd at once. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `test-first` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - merges the integration branch tip into its own branch before reporting done;
+   - reports, with done, each choice it made that the spec, the ticket and the grilling record left open, one line each as [`RECORD.md`](../pr-writer/RECORD.md) describes. It does not write the record itself: implementers run in parallel, and one writer keeps it whole.
 
-6. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+6. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, and append the decisions it reported as `A` lines to the integration branch's change record.
 
 7. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 

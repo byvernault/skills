@@ -25,6 +25,8 @@ Call the Skill tool with `test-first` where possible, at the seams the spec or t
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
+Each time you settle something the ticket, the spec, the grilling record and the user left open (a seam, a data shape, a default, a library, a scope cut, a deviation from the spec), append it as an `A` line to the branch's [change record](../pr-writer/RECORD.md) when you take it, not from memory at the end. The merge request lists them for the user to approve.
+
 ## 3. Prove it starts
 
 Call the Skill tool with `verify` and run its start check on this worktree's slot: the stack starts, health passes, the startup logs are clean, and every endpoint the change touches answers. Fix what fails before going on — the work is not done while the app does not start.
@@ -39,4 +41,4 @@ Commit to the worktree's branch with the commit convention in `~/.claude/CLAUDE.
 
 ## 5. Hand it over for QA
 
-Leave the stack running and report, in this order: the worktree path, the branch, the URLs with their ports, and the command to start it again. Then say what the start check covered and what `review-change` found.
+Leave the stack running and report, in this order: the worktree path, the branch, the URLs with their ports, and the command to start it again. Then say what the start check covered, what `review-change` found, and the decisions you logged to the change record.

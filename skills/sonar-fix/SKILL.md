@@ -33,4 +33,4 @@ Run the repo's lint, tests and build (the commands in its `CLAUDE.md`). All gree
 
 ## 5. Report and push
 
-Commit with the branch convention of `~/.claude/CLAUDE.md` (`[branch] fix(sonar): …`). Push when the analysis is a merge request or branch the user owns and asked to fix; otherwise ask. Report as a table: rule, count, fix or reason left, plus the hotspots to mark safe and the exclusions proposed. The next pipeline re-runs the analysis; say which quality gate conditions should now pass.
+Commit with the branch convention of `~/.claude/CLAUDE.md` (`[branch] fix(sonar): …`). Push when the analysis is a merge request or branch the user owns and asked to fix; otherwise ask. Report as a table: rule, count, fix or reason left, plus the hotspots to mark safe and the exclusions proposed. Append one `S` line per fixed rule to the branch's [change record](../pr-writer/RECORD.md), so the merge request's stats show what Sonar cost. The next pipeline re-runs the analysis; say which quality gate conditions should now pass.
