@@ -46,8 +46,7 @@ The reader is a reviewer with five minutes. One line per bullet, no preamble, no
 ## What to QA
 - [ ] <role> on <URL or screen>: <action> → <expected result>
 
-## Stats
-<output of mr-stats.py>
+<output of mr-stats.py: its ## Stats heading, the table, the Sonar lines, the JSON comment>
 ```
 
 ## Context
@@ -92,10 +91,10 @@ A checklist the QA can run without reading the code: who signs in, where they go
 
 ## Stats
 
-Run [`mr-stats.py`](mr-stats.py) from the repository and paste its output as the section, hidden JSON line included:
+Run [`mr-stats.py`](mr-stats.py) from the repository and paste its whole output, heading and hidden JSON line included:
 
 ```sh
 python3 <this skill's folder>/mr-stats.py --base <base> --record ~/.claude/changes/<repo>/<branch>.md
 ```
 
-Size counts added plus removed lines, lockfiles, build output, snapshots and generated code excluded: XS under 100, S under 500, M under 1000, L under 5000, XL from 5000. Tests are test cases (`@Test`, `it(`, `test(`, `def test_`…) and test files. Endpoints are route declarations the diff adds (Spring, NestJS, Express, FastAPI, Flask, Ktor). Both are pattern counts: check them against the diff, and fix the row by hand with a note when the script missed or over-counted. An XL size goes in **What to review** too, as a reason to ask for a split.
+Size counts added plus removed lines, lockfiles, build output, snapshots and generated code excluded: XS under 100, S under 500, M under 1000, L under 5000, XL from 5000. Tests are test cases added and removed (`@Test`, `it(`, `test(`, `def test_`…), then test files new and edited. Endpoints are route declarations added and removed (Spring, NestJS, Express, FastAPI, Flask, Ktor). A file moved without edits adds nothing to either. Sonar lists each rule with what was done to fix it. The test and endpoint figures are pattern counts: check them against the diff, and fix the row by hand with a note when the script missed or over-counted. An XL size goes in **What to review** too, as a reason to ask for a split.

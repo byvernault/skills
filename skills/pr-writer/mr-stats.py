@@ -51,7 +51,8 @@ ENDPOINT = re.compile(
 
 def git(*args):
     return subprocess.run(
-        ["git", *args], check=True, capture_output=True, text=True
+        ["git", "-c", "core.quotePath=false", *args],
+        check=True, capture_output=True, text=True,
     ).stdout
 
 
@@ -62,46 +63,74 @@ def size_label(lines):
     return "XL"
 
 
+def name_status(rng):
+    """Map each path the change leaves behind to its status letter (A, M, R, D…)."""
+    fields = git("diff", "--name-status", "-z", "-M", rng).split("\0")
+    status, i = {}, 0
+    while i < len(fields) - 1:
+        letter = fields[i][0]
+        if letter in "RC":
+            status[fields[i + 2]] = letter
+            i += 3
+        else:
+            status[fields[i + 1]] = letter
+            i += 2
+    return status
+
+
+def line_counts(rng):
+    """Yield (path, added + removed) per text file; a rename is reported under its new path."""
+    fields = git("diff", "--numstat", "-z", "-M", rng).split("\0")
+    i = 0
+    while i < len(fields) - 1:
+        added, removed, path = fields[i].split("\t", 2)
+        i += 1
+        if not path:
+            path = fields[i + 1]
+            i += 2
+        if added != "-":
+            yield path, int(added) + int(removed)
+
+
+def pattern_counts(rng):
+    """Count test cases and endpoint declarations on added and removed lines, per kind.
+
+    One diff with rename detection, so a moved file whose content did not change
+    adds nothing.
+    """
+    counts = {"test_cases": [0, 0], "endpoints": [0, 0]}
+    kind = old_path = None
+    for line in git("diff", "-U0", "-M", rng).splitlines():
+        if line.startswith("diff --git"):
+            kind = old_path = None
+        elif line.startswith("--- "):
+            old_path = line[6:] if line.startswith("--- a/") else None
+        elif line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else old_path
+            if path is None or NOT_REVIEWED.search(path):
+                kind = None
+            else:
+                kind = "test_cases" if TEST_FILE.search(path) else "endpoints"
+        elif kind and line[:1] in "+-":
+            pattern = TEST_CASE.match if kind == "test_cases" else ENDPOINT.search
+            if pattern(line[1:]):
+                counts[kind][0 if line[0] == "+" else 1] += 1
+    return counts
+
+
 def diff_stats(base):
     rng = f"{base}...HEAD"
-    status = {}
-    for line in git("diff", "--name-status", "-M", rng).splitlines():
-        parts = line.split("\t")
-        status[parts[-1]] = parts[0][0]
+    status = {p: s for p, s in name_status(rng).items() if not NOT_REVIEWED.search(p)}
 
-    changed, excluded = 0, 0
-    for line in git("diff", "--numstat", "-M", rng).splitlines():
-        added, removed, path = line.split("\t", 2)
-        if added == "-":
-            continue
-        lines = int(added) + int(removed)
+    changed = excluded = 0
+    for path, lines in line_counts(rng):
         if NOT_REVIEWED.search(path):
             excluded += lines
         else:
             changed += lines
 
-    source = [p for p in status if not TEST_FILE.search(p)]
     tests = [p for p in status if TEST_FILE.search(p)]
-
-    cases_added = cases_removed = 0
-    for path in tests:
-        for line in git("diff", "-U0", rng, "--", path).splitlines():
-            if line.startswith(("+++", "---")):
-                continue
-            if line[:1] == "+" and TEST_CASE.match(line[1:]):
-                cases_added += 1
-            elif line[:1] == "-" and TEST_CASE.match(line[1:]):
-                cases_removed += 1
-
-    endpoints_added = endpoints_removed = 0
-    if source:
-        for line in git("diff", "-U0", rng, "--", *source).splitlines():
-            if line.startswith(("+++", "---")):
-                continue
-            if line[:1] == "+" and ENDPOINT.search(line[1:]):
-                endpoints_added += 1
-            elif line[:1] == "-" and ENDPOINT.search(line[1:]):
-                endpoints_removed += 1
+    counts = pattern_counts(rng)
 
     return {
         "size": size_label(changed),
@@ -109,12 +138,12 @@ def diff_stats(base):
         "lines_not_reviewed": excluded,
         "files": len(status),
         "files_new": sum(1 for s in status.values() if s == "A"),
-        "test_cases_added": max(cases_added - cases_removed, 0),
-        "test_cases_removed": max(cases_removed - cases_added, 0),
+        "test_cases_added": counts["test_cases"][0],
+        "test_cases_removed": counts["test_cases"][1],
         "test_files_new": sum(1 for p in tests if status[p] == "A"),
         "test_files_edited": sum(1 for p in tests if status[p] in "MR"),
-        "endpoints_new": max(endpoints_added - endpoints_removed, 0),
-        "endpoints_removed": max(endpoints_removed - endpoints_added, 0),
+        "endpoints_added": counts["endpoints"][0],
+        "endpoints_removed": counts["endpoints"][1],
     }
 
 
@@ -124,7 +153,7 @@ FIELD = re.compile(r"(\w[\w-]*)=(\S+)")
 def record_stats(path):
     reviews = {"rounds": 0, "agents": 0, "findings": 0, "fixed": 0,
                "fix_lines": 0}
-    sonar = {"fixed": 0, "rules": {}}
+    sonar = {"fixed": 0, "rules": []}
     decisions = 0
     if not path or not path.exists():
         return reviews, sonar, decisions
@@ -149,8 +178,11 @@ def record_stats(path):
         elif kind == "S":
             count = int(fields.get("count", 0))
             rule = fields.get("rule", "?")
+            fix = re.search(r"\bfix=(.*)$", rest)
             sonar["fixed"] += count
-            sonar["rules"][rule] = sonar["rules"].get(rule, 0) + count
+            sonar["rules"].append(
+                {"rule": rule, "count": count, "fix": fix[1].strip() if fix else ""}
+            )
     return reviews, sonar, decisions
 
 
@@ -166,29 +198,30 @@ def main():
     size = f"{d['size']} ({d['lines']})"
     tests = f"+{d['test_cases_added']} cases"
     if d["test_cases_removed"]:
-        tests = f"−{d['test_cases_removed']} cases"
+        tests += f" / −{d['test_cases_removed']}"
     tests += f", {d['test_files_new']} new / {d['test_files_edited']} edited files"
-    endpoints = str(d["endpoints_new"])
+    endpoints = f"+{d['endpoints_added']}"
     if d["endpoints_removed"]:
-        endpoints += f" (−{d['endpoints_removed']})"
+        endpoints += f" / −{d['endpoints_removed']}"
     review = (
         f"{reviews['rounds']} rounds, {reviews['agents']} agents, "
         f"{reviews['findings']} found, {reviews['fixed']} fixed "
         f"({reviews['fix_lines']} lines)"
         if reviews["rounds"] else "none recorded"
     )
-    rules = ", ".join(f"{r} ×{n}" for r, n in sonar["rules"].items())
-    sonar_cell = f"{sonar['fixed']} fixed: {rules}" if sonar["fixed"] else "none"
+    sonar_cell = f"{sonar['fixed']} fixed" if sonar["fixed"] else "none"
 
     print("## Stats")
     print()
-    print("| Size | New files | Tests | New endpoints | Review | Sonar | Agent decisions |")
+    print("| Size | New files | Tests | Endpoints | Review | Sonar | Agent decisions |")
     print("|---|---|---|---|---|---|---|")
     print(f"| {size} | {d['files_new']} | {tests} | {endpoints} | {review} | "
           f"{sonar_cell} | {decisions} |")
+    for r in sonar["rules"]:
+        print(f"- Sonar `{r['rule']}` ×{r['count']}: {r['fix'] or 'no fix recorded'}")
     if d["lines_not_reviewed"]:
         print()
-        print(f"Size excludes {d['lines_not_reviewed']} lines of lockfiles, "
+        print(f"Size and new files exclude {d['lines_not_reviewed']} lines of lockfiles, "
               "build output, snapshots and generated code.")
     print()
     payload = {**d, "review": reviews, "sonar": sonar, "agent_decisions": decisions}
