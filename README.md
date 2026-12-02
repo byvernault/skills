@@ -16,6 +16,8 @@ My set of skills to develop all my projects.
 
 Supporting: `verify` (drives the app in a browser, and owns the start check), `check-mockup` (compares a screen with its mockup), `sonar-fix` (clears a SonarQube quality gate), and the three called from inside the workflow — `grill-design` (the interview `spec-griller` runs), `test-first` (the red-green loop both implement skills run), `deep-modules` (the vocabulary `test-first` reaches for when an interface's shape is in question).
 
+The **change record** (`~/.claude/changes/<repo>/<branch>.md`, format in [`pr-writer/RECORD.md`](skills/pr-writer/RECORD.md)) carries what the diff cannot show from one skill to the next: `implement-ticket` and `spec-to-code` log the decisions they took alone, `review-change` each review round, `sonar-fix` each rule fixed. `pr-writer` turns it into the description and, with `mr-stats.py`, into a **Stats** row (size, new files, tests, endpoints, review rounds and agents, Sonar fixes) whose hidden JSON line lets the MRs of a project be compared later.
+
 Who calls whom: `review-to-pr` → `review-change` → `pr-writer`; `spec-griller` → `grill-design`; `implement-ticket` and `spec-to-code` → `test-first`, `verify` and `review-change`; `test-first` → `deep-modules`; `verify` → `check-mockup`. A skill called by another skill must stay model-invokable, so `review-change`, `pr-writer`, `verify` and `check-mockup` carry no `disable-model-invocation`.
 
 ## What lives here, and what doesn't

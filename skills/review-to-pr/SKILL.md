@@ -7,7 +7,7 @@ Review the change, write the description, open the merge request and get its pip
 
 ## 1. Review
 
-Call the Skill tool for `review-change`, which owns the axes, the reviewers and the validation pass. Give it the base the caller named, else let it pin its own, and the agreement (ticket, spec or the user's request) when you have one.
+Call the Skill tool for `review-change`, which owns the axes, the reviewers and the validation pass. Give it the base the caller named, else let it pin its own, and the agreement (ticket, spec or the user's request) when you have one. When `implement-ticket` or `spec-to-code` already reviewed this branch, the change record holds that round, and `review-change` re-reviews only the fixes or nothing at all: the review is not paid twice.
 
 A finding `review-change` says blocks (Agreement, Bugs, `data-loss`, `compliance`) stops here: hand back. A blocking finding is never moved to a follow-up section of the description.
 
@@ -15,7 +15,7 @@ Reviewing an existing pull request: show its description after step 2 and stop.
 
 ## 2. Write the description
 
-Call the Skill tool for `pr-writer`, which owns the body template and each section's bar. Give it the change and the validated findings `review-change` reported, and the output path `$TMPDIR/review-to-pr-<branch>.md`.
+Call the Skill tool for `pr-writer`, which owns the body template, each section's bar and the stats. Give it the change, the validated findings `review-change` reported, the change record `~/.claude/changes/<repo>/<branch>.md`, and the output path `$TMPDIR/review-to-pr-<branch>.md`.
 
 A screenshot it could not attach leaves a `<!-- screenshot: <path> -->` placeholder, which step 3.8 hands to the user.
 
@@ -42,5 +42,7 @@ Wait for the pipeline, then fix one failure at a time: first real error, smalles
 - **Not caused by the change** (flaky, infrastructure, red on the target too): retry once (`glab ci retry <job-id>` / `gh run rerun --failed`), then report.
 
 When green, recheck the branch is not behind its target (3.4); if it is, rebase, run the start check again (3.5), push and wait again.
+
+When step 3.2 or this step committed anything (a Sonar fix, a CI fix), the description is stale: run `mr-stats.py` again for **Stats**, update any `file:line` the fixes moved, and push the body with the update command of 3.7.
 
 Done: report the MR URL, pipeline status, the review line from step 1 and what `sonar-fix` fixed.
