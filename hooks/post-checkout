@@ -7,6 +7,10 @@
 # check out intermediate commits, and linking one of them leaves the install
 # describing a tree that is about to be replaced. post-rewrite runs at the end
 # of a rebase, which is where that case is caught.
+if [ -f ".git" ]; then
+  exit 0
+fi
+
 git_dir=$(git rev-parse --git-dir) || exit 0
 for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG; do
   [ -e "$git_dir/$state" ] && exit 0

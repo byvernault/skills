@@ -13,6 +13,9 @@
 set -eu
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
+if [ -f "$REPO/.git" ]; then
+  exit 0
+fi
 SRC="$REPO/skills"
 DRY=0
 TARGETS=""
