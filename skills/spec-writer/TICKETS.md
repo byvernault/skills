@@ -28,7 +28,7 @@ Before publishing anything, present the breakdown and iterate until the approver
 | # | Title | TL;DR | Stories | Blocked by | Lane |
 |---|---|---|---|---|---|
 
-Then a Mermaid `flowchart LR` of the graph, one column per wave (`01`, then everything it unblocks, then the next wave, cleanup last), so the width of each wave, the parallel work, shows at a glance. Every user story is covered by at least one ticket. Ask whether the granularity, the edges and the lanes are right.
+Then the graph, drawn as `SKILL.md`'s **Implementation plan** says: one `subgraph` per wave (`01`, then everything it unblocks, then the next wave, cleanup last), so the width of each wave, the parallel work, shows at a glance. Start from the plan already in the spec's TL;DR and say what the breakdown changes in it. Every user story is covered by at least one ticket. Ask whether the granularity, the edges and the lanes are right.
 
 ## The ticket body
 
@@ -64,7 +64,9 @@ The spec's issue. Omit for local files.
 
 ## Publishing
 
-Publish blockers first, in dependency order, so each ticket's edges can name real identifiers. Use the tracker's native blocking relationship where it has one, and make each ticket a child of the spec (sub-issue, Epic link, child work item). Apply the `ready-for-agent` label, created first as `SKILL.md`'s **Label** says: the tickets are agent-grabbable by construction. Never close or modify the spec's own issue.
+Publish blockers first, in dependency order, so each ticket's edges can name real identifiers. Use the tracker's native blocking relationship where it has one, and make each ticket a child of the spec (sub-issue, Epic link, child work item). Apply the `ready-for-agent` label, created first as `SKILL.md`'s **Label** says: the tickets are agent-grabbable by construction.
+
+Then replace the implementation plan in the spec's TL;DR with the approved graph and its wave lines, each node labelled with the ticket's real identifier where the tracker gives one (`#42 Schema v4`), so the spec shows how it is built as it really is. That block is the only edit to the spec's issue: never close it or change anything else in it.
 
 **Local markdown**: one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order, never one combined file, with `# <NN>: <Ticket title>` and `**Status:** ready-for-agent` above the body.
 

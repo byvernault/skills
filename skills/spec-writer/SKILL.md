@@ -24,10 +24,12 @@ Every section is filled or says `None` and why. A section that does not apply to
 
 ## Spec template
 
-```markdown
+````markdown
 # <Feature title>
 
 **TL;DR**: <two or three sentences: who gets what, and why now>
+
+<the implementation plan: a Mermaid graph of waves and tickets, then one line per wave>
 
 ## Context
 ## User stories
@@ -40,7 +42,32 @@ Every section is filled or says `None` and why. A section that does not apply to
 ## Security, roles and permissions
 ## Rollout
 ## Open questions
+````
+
+### Implementation plan
+
+Under the TL;DR, how the feature gets built: the waves it ships in and the tickets of each wave, so the client sees the order of delivery and the team sees how much runs in parallel. A Mermaid `flowchart LR` with one `subgraph` per wave, each ticket a node labelled `NN Short title` (two or three words), and an arrow from each ticket to every ticket it unblocks:
+
+```mermaid
+flowchart LR
+  subgraph W1["Wave 1"]
+    T01["01 Schema v4"]
+  end
+  subgraph W2["Wave 2"]
+    T02["02 Seed v4"]
+    T03["03 PDF + Markdown"]
+    T04["04 Editor cards"]
+  end
+  subgraph W3["Wave 3"]
+    T05["05 History + labels"]
+  end
+  T01 --> T02 & T03 & T04
+  T04 --> T05
 ```
+
+Then one line per wave, in plain words: what it delivers and what it unlocks (`Wave 1: the new resume format, which every other ticket builds on.`).
+
+Draw it from the settled decisions with [`TICKETS.md`](TICKETS.md)'s graph rules: the foundation alone in wave 1, the fan-out next, the cleanup alone in the last wave when **Rollout** names a toggle. A feature that ships in one merge says `One ticket, one wave.` instead of a graph. When the split is approved, the approved graph replaces this one (see **Split**).
 
 ### Context
 
@@ -118,4 +145,4 @@ The spec and every ticket get the `ready-for-agent` label. Create it before the 
 
 ## Split
 
-Follow [`TICKETS.md`](TICKETS.md): the breakdown, its approval, then publishing the tickets as children of the spec.
+Follow [`TICKETS.md`](TICKETS.md): the breakdown, its approval, then publishing the tickets as children of the spec, then the spec's implementation plan brought in line with the tickets published.
