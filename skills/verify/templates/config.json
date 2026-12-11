@@ -19,5 +19,7 @@
     "darkClass": "dark",
     "values": { "light": "light", "dark": "dark" }
   },
-  "errorPattern": "not found|forbidden|access denied"
+  "errorPattern": "not found|forbidden|access denied",
+  "spinnerSelector": ".spinner, [aria-busy=true]",
+  "loadError": { "selector": "[role=alert]", "pattern": "could not [^.:\\n]*" }
 }

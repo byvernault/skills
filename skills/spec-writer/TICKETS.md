@@ -15,7 +15,7 @@ When the spec's **Rollout** names a feature toggle, the foundation, toggle and c
 
 ## The toggle
 
-Every ticket ships behind the feature toggle, off by default, so it can merge to the default branch on its own, or to an integration branch, and production behaves as before until the toggle is turned on. Each ticket says how to turn the toggle on to QA it. A migration cannot hide behind a toggle, so while the toggle lives every migration is additive and every old reader keeps working: expand now, contract in the cleanup ticket.
+Every ticket ships behind the feature toggle, off by default, so it can merge to the default branch on its own, or to an integration branch, and production behaves as before until the toggle is turned on. Each ticket says how to turn the toggle on to QA it. A migration cannot hide behind a toggle, so while the toggle lives every migration is additive and every old reader keeps working: expand now, contract in the cleanup ticket. The cleanup ticket is the exception: it removes the toggle, so it ships without one and is checked with the toggle gone.
 
 ## Wide refactors
 
@@ -48,11 +48,11 @@ The Gherkin scenarios of the spec this ticket makes pass, copied with their `@US
 - Frontend: <the component or end-to-end tests>
 
 ## Toggle
-`<toggle-name>`: how to turn it on to QA this ticket, and what stays unchanged with it off. Omit when the spec has no toggle.
+`<toggle-name>`: how to turn it on to QA this ticket, and what stays unchanged with it off. Omit when the spec has no toggle. For the cleanup ticket: that rollout is complete and the toggle is removed.
 
 ## Acceptance criteria
 - [ ] Each scenario above passes
-- [ ] With the toggle off, behaviour is unchanged (when the spec has one)
+- [ ] With the toggle off, behaviour is unchanged (when the spec has one; for the cleanup ticket instead: the rollout is complete, and with the toggle removed the feature works as it did with it on)
 - [ ] <criterion specific to this ticket>
 
 ## Blocked by
@@ -66,7 +66,9 @@ The spec's issue. Omit for local files.
 
 Publish blockers first, in dependency order, so each ticket's edges can name real identifiers. Use the tracker's native blocking relationship where it has one, and make each ticket a child of the spec (sub-issue, Epic link, child work item). Apply the `ready-for-agent` label, created first as `SKILL.md`'s **Label** says: the tickets are agent-grabbable by construction.
 
-Then replace the implementation plan in the spec's TL;DR with the approved graph and its wave lines, each node labelled with the ticket's real identifier where the tracker gives one (`#42 Schema v4`), so the spec shows how it is built as it really is. That block is the only edit to the spec's issue: never close it or change anything else in it.
+A ticket whose slice spans two repositories, each with its own tracker project (an API and its front end), stays one slice but gets one issue in each: same title, each linking the other, with a blocking edge when one half waits on the other. Both bodies name the same branch, so the two worktrees share one branch name. The graph keeps one node for the slice, labelled with both project-qualified references (`api#42 + front#17 Schema v4`), since issue numbers are per project.
+
+Then replace the implementation plan in the spec's TL;DR with the approved graph and its wave lines, each node labelled with the ticket's real identifier where the tracker gives one (`#42 Schema v4`, and both references for a slice across two repositories), so the spec shows how it is built as it really is. That block is the only edit to the spec's issue: never close it or change anything else in it.
 
 **Local markdown**: one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order, never one combined file, with `# <NN>: <Ticket title>` and `**Status:** ready-for-agent` above the body.
 

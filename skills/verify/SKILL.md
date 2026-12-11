@@ -48,7 +48,8 @@ node <verify>/scripts/shot.mjs --user <role> --path <route> [--wait <selector>] 
 ```
 
 - Signs in as `--user` the way `config.json` says, opens `--path`, captures each theme × width as `<label>_<user>_<theme>_<width>.png` plus `.aria.yml`, and prints each path.
-- Exits 1 with a `FAIL` line when the page is not the one asked for (redirect, an error page matching `errorPattern`, theme not applied). For an access check, that failure is the proof.
+- `--wait` repeats: every selector must show before the capture. Pick one that exists only once the data loaded (a table caption, a stat card), not `h1`, which most pages render before their data.
+- Exits 1 with a `FAIL` line when the page is not the one asked for (redirect, a different query string when `--path` has one, an error page matching `errorPattern`, theme not applied), when one of the app's error components (`loadError`) shows a load error, or when its spinner (`spinnerSelector`) still shows after 15 s. For an access check or a deliberate error state, that failure is the proof.
 - `--steps`: a module whose default export receives the Playwright page and `{ theme, width, shot }`; `shot(name)` saves an intermediate capture. Use roles and accessible names (read the `.aria.yml` of a first capture). Put a project's recipes in `.claude/verify/steps/`.
 - `--element`: also captures that element alone (a modal, a card) and prints its size, to check dimensions against the mockup.
 - To check API calls, listen in the steps: `page.on('response', …)` and log the failing ones.
@@ -84,7 +85,7 @@ Stop what you started, by the PID listening on the port you launched, never by p
 When a repository has no `.claude/verify/`, create it with the user, from `templates/` in this skill:
 
 - `README.md`: Launch, Health, Doctor, Users, Baseline, Mockups, Conventions, Role matrix, Gotchas. Find what you can in the repository (README, compose files, scripts, seeds, CI) and ask only what you cannot find, proposing a default for each.
-- `config.json`: the harness settings (front URL, sign-in, theme, locale, error pattern).
+- `config.json`: the harness settings (front URL, sign-in, theme, locale, error pattern, spinner and load-error components).
 - `features/`: one file per user-facing feature, written the first time you verify it: sub-features, how a user gets there, the `shot.mjs` commands that prove it, gotchas. `features/README.md` lists them.
 - Optional: `doctor.sh` (a read-only check of the stack) and `steps/` (reusable recipes).
 
