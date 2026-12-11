@@ -139,7 +139,7 @@ Give back the spec's link or path.
 The spec and every ticket get the `ready-for-agent` label. Create it before the first use, since a fresh project won't have it:
 
 - **GitHub**: `gh label create ready-for-agent --color 0E8A16 --description "Ready for an agent to pick up" --force` (safe to run every time).
-- **GitLab**: `glab label create --name ready-for-agent --color '#0E8A16' --description "Ready for an agent to pick up"`; an "already exists" error is expected.
+- **GitLab**: `glab label create --name ready-for-agent --color '#0E8A16' --description "Ready for an agent to pick up"`; an "already exists" error is expected. A group epic only takes group labels, so when the spec is a GitLab epic, create the label in its group instead and skip the project one, which the group's projects then inherit: `glab api --method POST groups/<group path, URL-encoded>/labels -f name=ready-for-agent -f color='#0E8A16' -f description="Ready for an agent to pick up"`; a 409 means it exists.
 - **Local markdown**: `**Status:** ready-for-agent` near the top of the file.
 - **Other tracker**: its equivalent from `issue-tracker.md`, or none if it has no such concept.
 
